@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dragon’s Table</title>
+<meta name="description" content="Prepare a campaign, look up spells, track initiative and roll dice in three illustrated tabletop worlds.">
+<link rel="icon" href="assets/dragon.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/spells.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap mast">
+<a class="brand" href="#home"><i></i><span>The Dragon’s<br><b>Table</b></span></a>
+<nav aria-label="Main">
+<a href="#home" aria-current="page"><i data-icon="castle"></i>Home</a>
+<a href="#campaign"><i data-icon="flag"></i>Campaign</a>
+<a href="#party"><i data-icon="users-round"></i>Party</a>
+<a href="#spells"><i data-icon="book-open-text"></i>Spells</a>
+</nav>
+<div class="options">
+<button class="theme-btn" data-theme-picker aria-label="Change theme"><i data-icon="palette"></i><span>Theme</span><i data-icon="chevron-down"></i></button>
+<a class="help" href="#about" aria-label="About this demo"><i data-icon="circle-help"></i></a>
+</div>
+</div></header>
+<main class="wrap board">
+<section class="frame panorama" aria-label="Active campaign">
+<div class="hero">
+<div class="scene"></div>
+<div class="intro">
+<div class="eyebrow"><i data-icon="flag"></i>Active campaign</div>
+<h1>The Bleeding <br>Spire</h1>
+<div class="location">Session 8 <em>◆</em> Briarhollow</div>
+<a class="primary" href="#campaign"><i data-icon="play"></i>Resume campaign</a>
+</div>
+</div>
+</section>
+<section class="frame roster">
+<div class="party-panel">
+<div class="party-title"><h2><i data-icon="users-round"></i>Your party</h2><a href="#party">View all <i data-icon="chevron-right"></i></a></div>
+<div id="members"></div>
+</div>
+</section>
+<section class="tools">
+<h2>Table tools</h2><div id="tiles"></div>
+</section>
+<section class="prep">
+<div class="prep-heading"><h2><i data-icon="list-checks"></i>Session prep</h2><span id="progress"></span></div>
+<div id="tasks"></div>
+</section>
+</main>
+<footer class="wrap"><span><i data-icon="shield"></i>5E (2014)</span><span class="rule"></span><i class="crest"></i><span class="rule"></span><a href="#about">Demo &amp; credits</a></footer>
+<dialog id="workspace" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button data-theme-picker aria-label="Change theme"><i data-icon="palette"></i></button><button id="close" aria-label="Close workspace"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<dialog id="themes" aria-labelledby="theme-title"><div class="bar"><h2 id="theme-title">Choose a theme</h2><button aria-label="Close theme picker" id="cancel"><i data-icon="x"></i></button></div><div id="choices"></div></dialog>
+<noscript>Enable JavaScript to use the tabletop tools.</noscript>
+</body></html>
