@@ -7,7 +7,7 @@ const worlds = {
   retro: ['Retro', 'Adventurer’s Compendium'],
   ledger: ['Dark fantasy', 'Boneborne Ledger']
 };
-const heroes = [
+const sampleHeroes = [
   {name:'Kael',role:'Fighter',max:46,ac:18,bonus:2},
   {name:'Elyra',role:'Ranger',max:38,ac:16,bonus:4},
   {name:'Brom',role:'Cleric',max:42,ac:17,bonus:0},
@@ -39,13 +39,8 @@ $('#choices').onclick=e=>{
   const btn=e.target.closest('[data-world]');
   if(btn){setTheme(btn.dataset.world);save();themes.close()}
 };
-const face=i=>`<span aria-hidden="true" class="face" style="--col:${i*100/3}%"></span>`;
-function members(){
-  return heroes.map((h,i)=>`<a class="member" href="#hero/${i}">${face(i)}
-    <span class="vitals"><span><strong>${h.name}</strong><span class="hp" aria-label="${state.hp[i]} of ${h.max} hit points">${icon('heart')}${state.hp[i]} / ${h.max}</span></span>
-    <small>Level 5 · ${h.role}</small><span class="track"><b style="width:${100*state.hp[i]/h.max}%"></b></span></span></a>`).join('');
-}
-$('#members').innerHTML=members();
+loadParty();
+refreshParty();
 $('#tiles').innerHTML=tools.map(([route,label],i)=>`<a class="tile" href="#${route}"><span class="item" style="--col:${i*100/3}%"></span>${label}</a>`).join('');
 $('#tasks').innerHTML=tasks.map((task,i)=>`<label><input type="checkbox" data-task="${i}" ${state.done[i]?'checked':''}><span class="task">${task}</span></label>`).join('');
 function progress(){$('#progress').textContent=state.done.filter(Boolean).length+' / '+tasks.length}
@@ -66,28 +61,6 @@ function campaign(){
   <p>Last session, the party found a brass key in the flooded chapel. At moonrise, its teeth cast a shadow in the shape of a door.</p>
   <p><strong>Next objective</strong><br>Follow the river to the waterfall and unlock the passage before the tower guard returns.</p>
   <div class="flex"><a class="primary" href="#initiative">${icon('swords')} ${state.combat?'Resume encounter':'Start encounter'}</a><a class="muted-btn" href="#journal">${icon('notebook-pen')} Session journal</a></div></div>`);
-}
-function hero(i){
-  const h=heroes[i];
-  if(!h)return routeHome();
-  show(h.name,`<div class="stack"><div class="flex">${face(i).replace('class="face"','class="face big-face"')}<div><h3>Level 5 ${h.role}</h3><p>Armor class ${h.ac}<br>Initiative +${h.bonus}</p></div></div>
-  <div class="divider stack"><div>Hit points</div><div class="flex">
-  <button class="option" data-hp="-1" aria-label="Take one damage">${icon('minus')}</button>
-  <output id="hp" class="large"></output>
-  <button class="option" data-hp="1" aria-label="Heal one hit point">${icon('plus')}</button>
-  <button class="option" data-hp="full">Full heal</button></div></div>
-  <a class="muted-btn" href="#party">${icon('users-round')} View party</a></div>`);
-  function update(){
-    $('#hp').textContent=state.hp[i]+' / '+h.max;
-    $('[data-hp="-1"]').disabled=!state.hp[i];
-    $('[data-hp="1"]').disabled=$('[data-hp="full"]').disabled=state.hp[i]===h.max;
-    $('#members').innerHTML=members();
-  }
-  update();
-  content.querySelectorAll('[data-hp]').forEach(btn=>btn.onclick=()=>{
-    state.hp[i]=btn.dataset.hp==='full'?h.max:Math.max(0,Math.min(h.max,state.hp[i]+Number(btn.dataset.hp)));
-    update();save();
-  });
 }
 function journal(){
   show('Session journal',`<div class="stack"><label for="notes"><strong>The Bleeding Spire</strong> · Session 8</label>
@@ -118,46 +91,34 @@ function dice(){
   };
   sync();
 }
-function newOrder(){
-  return {round:1,turn:0,order:[...heroes,{name:'Tower guard',bonus:1}].map((h,i)=>({i,name:h.name,score:roll(20)+h.bonus})).sort((a,b)=>b.score-a.score)};
-}
-function initiative(){
-  state.combat??=newOrder();save();
-  const c=state.combat;
-  show('Initiative',`<div class="stack"><div class="flex between"><h3>Round ${c.round}</h3><span class="muted">The tower gate</span></div>
-    <div>${c.order.map(({name,score,i},j)=>`<div class="combatant ${j===c.turn?'active':''}"><span class="score">${score}</span>${heroes[i]?face(i):icon('swords')}<strong>${name}</strong>${heroes[i]?`<a class="muted-btn" href="#hero/${i}">${state.hp[i]} HP</a>`:''}${j===c.turn?icon('chevron-right'):''}</div>`).join('')}</div>
-    <div class="flex"><button class="option" id="prev" ${c.round===1&&!c.turn?'disabled':''}>${icon('arrow-left')} Previous</button>
-    <button class="primary grow" id="next">Next turn ${icon('arrow-right')}</button></div><button class="option" id="reroll">${icon('rotate-ccw')} Reroll initiative</button></div>`);
-  function advance(step){
-    c.turn+=step;
-    if(c.turn===c.order.length){c.round++;c.turn=0}
-    if(c.turn<0){c.round--;c.turn=c.order.length-1}
-    initiative();$(step>0?'#next':'#prev').focus();
-  }
-  $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
-  $('#reroll').onclick=()=>{if(confirm('Reroll all initiatives and restart at round 1?')){state.combat=newOrder();initiative()}};
-}
 function about(){
   show('About the demo',`<div class="stack credits"><h3>The Dragon’s Table</h3>
-    <p>This single-player demo uses a sample campaign and party. Hit points, prep, notes, initiative, dice and theme are saved in this browser. Use the palette to switch worlds or Escape to return.</p>
+    <p>This single-player demo uses a sample campaign and party. Characters, portraits, hit points, prep, notes, initiative, dice and theme are saved in this browser. Clearing site data removes them. Use the palette to switch worlds or Escape to return.</p>
     <p>This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
     <p>Spell fields adapted from <a href="https://github.com/5e-bits/5e-database">5e-bits</a> · <a href="assets/database-license.txt">MIT license</a>.</p>
     <p>Recolored <a href="https://game-icons.net/1x1/lorc/dragon-head.html">Dragon head by Lorc</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="assets/lucide-license.txt">Lucide icons</a>. Artwork generated for this demo.</p>
     <p>Open Font License · ${['alegreya','barlow','barlow-condensed','cinzel','rye'].map(f=>`<a href="assets/${f}-license.txt">${f}</a>`).join(', ')}.</p></div>`);
 }
 function routeHome(){
+  if(!leaveEditor())return;
   history.replaceState(null,'',location.pathname+location.search);
   render();
 }
 let returnTo;
 function render(){
+  if(!leaveEditor()){
+    history.replaceState(null,'',editing.hash);
+    return;
+  }
   const [page,id]=location.hash.slice(1).split('/');
   if(!workspace.open&&page&&page!=='home')returnTo=document.activeElement;
   switch(page){
     case 'spells':spellbook(id);break;
     case 'campaign':campaign();break;
     case 'journal':journal();break;
-    case 'party':show('Your party',members());break;
+    case 'party':party();break;
+    case 'new':editor();break;
+    case 'edit':editor(Number(id));break;
     case 'hero':hero(Number(id));break;
     case 'dice':dice();break;
     case 'initiative':initiative();break;

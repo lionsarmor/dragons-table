@@ -17,11 +17,19 @@ Filter by name, level, school and class. Use the bookmark on a card to save it i
 
 The demo uses 760 original illustrations across 38 image sheets. The first 240 spells have one version in each style. The next 20 share the gothic illustrations with Modern, and the last 59 reuse related art. Every spell has its own rules text. Artwork loads as you browse.
 
+## [Manage your party](https://lionsarmor.github.io/dragons-table/#party)
+
+Create a character, give them a name or roll for one, and set class, level, ancestry, background, health, armor, initiative and notes. Optional ability scores show their modifiers. For new characters, Dexterity suggests an initiative bonus until you enter a custom bonus. HP and armor class are entered manually.
+
+Choose an illustrated portrait, initials, or a JPG, PNG or WebP image up to 10 MB and 32 megapixels. Drag or adjust the crop before saving. Only a 320-pixel square copy is stored in this browser. To change the crop later, select the original file again. Custom images never go to GitHub.
+
+**Remove** moves a character to reserves. Use **Add** to return them to play, or the trash button to delete them permanently. Initiative rolls a d20 plus each combatant’s bonus, highest first. Editing the party preserves existing rolls and adds new rolls for characters entering combat.
+
 ## Try it locally
 
 Open `index.html` in Brave, or run `python3 -m http.server 7134 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:7134/). All assets and data are bundled. No install or build step is needed.
 
-The demo uses one sample party and a preset encounter. Health, initiative, prep, notes, recent rolls and the chosen theme are stored in this browser. Local and hosted copies have separate storage. There are no accounts, cloud saves, multiplayer features or connections to a production service.
+The demo starts with an editable sample party and a preset encounter. Health, initiative, prep, notes, recent rolls and the chosen theme are stored in this browser. Local and hosted copies have separate storage. There are no accounts, cloud saves, multiplayer features or connections to a production service.
 
 ## Credits
 
