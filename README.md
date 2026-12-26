@@ -25,6 +25,12 @@ Choose an illustrated portrait, initials, or a JPG, PNG or WebP image up to 10 M
 
 **Remove** moves a character to reserves. Use **Add** to return them to play, or the trash button to delete them permanently. Initiative rolls a d20 plus each combatant’s bonus, highest first. Editing the party preserves existing rolls and adds new rolls for characters entering combat.
 
+## [Quick roll](https://lionsarmor.github.io/dragons-table/#dice)
+
+Choose a die and click the tray, press **Roll**, or use Space. Click again while rolling to skip the animation. The d100 uses a pair of percentile dice, so 00 and 0 together mean 100. The viewer keeps the latest five rolls. The speaker button enables sound, and the system’s reduced-motion setting gives instant results.
+
+The trays use three illustrated backgrounds, with rotating 3D polyhedra rendered in Canvas. A roll is committed once before the animation, so changing themes, closing the tray or skipping the reveal preserves the outcome.
+
 ## Try it locally
 
 Open `index.html` in Brave, or run `python3 -m http.server 7134 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:7134/). All assets and data are bundled. No install or build step is needed.

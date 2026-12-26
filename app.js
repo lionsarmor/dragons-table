@@ -71,26 +71,6 @@ function journal(){
   $('#notes').oninput=e=>{state.notes=e.target.value;$('#saved').textContent=save()?'Saved in this browser.':'Browser storage unavailable. Keep a copy before leaving.'};
 }
 const roll=sides=>1+Math.floor(Math.random()*sides);
-function dice(){
-  show('Quick roll',`<div class="stack center"><div class="die" aria-live="polite" id="result">${state.rolls[0]?.die===state.die?state.rolls[0].value:'?'}</div>
-  <div class="dice-options">${[4,6,8,10,12,20,100].map(n=>`<button class="option" data-die="${n}">d${n}</button>`).join('')}</div>
-  <button class="primary" id="roll"></button>
-  <div class="divider"><h3>Recent rolls</h3><p class="muted" id="history"></p></div></div>`);
-  function sync(){
-    content.querySelectorAll('[data-die]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.die)===state.die));
-    $('#roll').innerHTML=icon('dices')+' Roll d'+state.die;
-    $('#history').textContent=state.rolls.map(r=>'d'+r.die+' → '+r.value).join('   ·   ')||'Roll a die to begin.';
-  }
-  content.querySelectorAll('[data-die]').forEach(btn=>btn.onclick=()=>{
-    state.die=Number(btn.dataset.die);$('#result').textContent='?';sync();save();
-  });
-  $('#roll').onclick=()=>{
-    const value=roll(state.die);
-    state.rolls.unshift({die:state.die,value});state.rolls.length=Math.min(state.rolls.length,5);save();
-    const result=$('#result');result.textContent=value;result.classList.remove('roll');void result.offsetWidth;result.classList.add('roll');sync();
-  };
-  sync();
-}
 function about(){
   show('About the demo',`<div class="stack credits"><h3>The Dragon’s Table</h3>
     <p>This single-player demo uses a sample campaign and party. Characters, portraits, hit points, prep, notes, initiative, dice and theme are saved in this browser. Clearing site data removes them. Use the palette to switch worlds or Escape to return.</p>
@@ -110,6 +90,7 @@ function render(){
     history.replaceState(null,'',editing.hash);
     return;
   }
+  closeRoller();
   const [page,id]=location.hash.slice(1).split('/');
   if(!workspace.open&&page&&page!=='home')returnTo=document.activeElement;
   switch(page){

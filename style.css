@@ -130,11 +130,6 @@ textarea{width:100%;resize:vertical;min-height:235px}input,select,textarea{min-w
 select option{background:var(--panel);color:var(--ink)}
 .big-face{width:130px;max-width:none;margin:5px}
 .large{font:700 36px Label;color:var(--accent)}.divider{border-top:1px solid var(--line);padding-top:16px}
-.die{width:132px;position:relative;isolation:isolate;text-align:center;margin:0 auto;color:#fff;font:700 54px/132px Label;text-shadow:0 2px 5px #070318}
-.die:before{position:absolute;inset:0;content:"";background:radial-gradient(#243e9677,#0b0b1766),url(assets/party.webp) right bottom/400% 400%;z-index:-1;clip-path:polygon(47% 2%,90% 13%,98% 58%,65% 95%,23% 87%,2% 50%,9% 18%)}
-.roll{animation:roll .32s ease-out}
-@keyframes roll{from{transform:rotate(-26deg) scale(.78)}65%{transform:rotate(8deg) scale(1.08)}}
-.center{justify-content:center;text-align:center}.dice-options{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dice-options button{padding:9px 3px}
 .combatant{display:flex;align-items:center;gap:12px;padding:10px;border-left:4px solid transparent}
 .combatant.active{background:var(--line);border-color:var(--accent)}
 .combatant .face{width:40px}.combatant strong{margin-right:auto;overflow-wrap:anywhere}.combatant .score{font:700 24px Label;min-width:30px;text-align:center}

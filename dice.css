@@ -1,0 +1,94 @@
+/* Quick roll keeps its controls outside the animated playfield. */
+#workspace:has(#roller){width:min(900px,95vw);max-height:96dvh;max-width:96vw;overflow:hidden}
+#workspace:has(#roller) .bar{padding:10px 18px;gap:9px}
+#workspace:has(#roller) #content{padding:0}
+#roller{--border:color-mix(in srgb,var(--ink) 22%,transparent);--stage:0%;--metal:#ffdb8e}
+#dice-sound[aria-pressed=true]{color:var(--accent)}
+.arena{
+  display:block;position:relative;isolation:isolate;overflow:hidden;
+  width:100%;height:clamp(190px,min(33vw,38dvh),322px);
+  background:#0e0b21;border-bottom:2px solid var(--trim);
+}
+.arena:before{
+  position:absolute;content:"";inset:0;z-index:-2;
+  background:url(assets/arenas.webp) center var(--stage) / 101% 303% no-repeat
+}
+.arena:after{
+  position:absolute;content:"";inset:0;z-index:-1;
+  background:linear-gradient(0deg,#03010be5,transparent 27%),radial-gradient(ellipse,#0a04261a 30%,transparent 67%);
+}
+#tumble{display:block;width:100%;height:100%;pointer-events:none}
+.verdict{
+  position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;
+  font:700 clamp(16px,2.2vw,22px)/1 Label,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  text-shadow:0 1px 4px #000,0 0 9px #000;color:#fff5dc;white-space:nowrap;min-height:32px
+}
+.verdict:before,.verdict:after{content:"✦";font-size:15px;color:var(--metal);margin:0 6px}
+#result{font:700 1.35em/1 Label,sans-serif;color:var(--metal)}
+#result:empty{display:none}
+.natural #caption{color:#ffdf61;text-shadow:0 1px 6px black,0 0 13px #fc8207}
+.roll-panel{padding:18px clamp(15px,4vw,50px) 20px;display:grid;gap:16px}
+.dice-options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
+.dice-options button{
+  position:relative;min-width:0;padding:7px 1px 10px;display:flex;align-items:center;flex-direction:column;
+  border:1px solid var(--border);border-radius:7px;gap:4px;
+  font:700 18px/1 Label,sans-serif;letter-spacing:.035em;text-transform:uppercase;
+  color:var(--soft);background:linear-gradient(180deg,#7777a018,#7777a005)
+}
+.dice-options button canvas{width:min(100%,54px);aspect-ratio:104/76;transition:transform .2s}
+.dice-options button:hover:not(:disabled) canvas{transform:translateY(-2px) rotate(-8deg)}
+.dice-options button:hover:not(:disabled){color:var(--ink);border-color:var(--soft)}
+.dice-options button[aria-pressed=true]{
+  color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,transparent)
+}
+.dice-options button[aria-pressed=true]:disabled{opacity:1}
+#roll{width:min(380px,90%);justify-self:center;padding:14px 28px;font-size:23px;gap:12px;letter-spacing:.06em}
+#roll:focus-visible{outline-offset:-6px}
+.roll-log{display:flex;align-items:center;gap:22px;border-top:1px solid var(--border);padding-top:14px}
+.roll-log h3{font:700 17px/1.1 Label,sans-serif;text-transform:uppercase;letter-spacing:.055em;color:var(--soft);flex:none}
+#history{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:1;gap:9px;align-items:center;min-height:37px}
+#history span{display:flex;align-items:baseline;justify-content:center;gap:9px;border-left:1px solid var(--border);font-size:15px;color:var(--soft)}
+#history b{font:700 23px/1.25 Label;color:var(--ink)}
+#history span:first-child b{color:var(--accent)}
+#history small{font-size:15px}
+#history .empty-log{grid-column:1/-1;justify-content:start;padding-left:20px}
+[data-theme=retro] #workspace:has(#roller){border:4px double #492015;border-radius:2px}
+[data-theme=retro] #roller{--stage:50%;--metal:#ffca48}
+[data-theme=retro] .arena{border-block:3px solid #3a150f}
+[data-theme=retro] #tumble,[data-theme=retro] .arena:before{image-rendering:pixelated}
+[data-theme=retro] .dice-options button{background:#ffefbc80;border:2px solid #5b2b18;border-radius:0;box-shadow:2px 3px #462111;color:#462111}
+[data-theme=retro] .dice-options button[aria-pressed=true]{background:#ffc53e;border-color:#971b11;color:#651005;box-shadow:inset 0 0 0 2px #ffe1a1,2px 3px #691810}
+[data-theme=retro] #roll{background:#a02413;color:#fff3c6}
+[data-theme=retro] .verdict{font-family:monospace;letter-spacing:0;font-weight:900;text-shadow:2px 2px #170719,-2px -2px #170719}
+[data-theme=ledger] #roller{--stage:100%;--metal:#ffb771}
+[data-theme=ledger] .verdict{font-family:Cinzel,serif;font-size:clamp(13px,1.8vw,18px);letter-spacing:.02em}
+[data-theme=ledger] .dice-options button{background:#2b141b;border-radius:20px 20px 3px 3px;border-color:#764638}
+[data-theme=ledger] .dice-options button[aria-pressed=true]{border-color:#ffc48f;color:#ffe7c0;background:linear-gradient(#7d1d2e,#40131f)}
+@media(max-width:640px){
+ .arena{height:clamp(172px,48vw,255px)}
+ .arena:before{background-size:135% 303%}
+ [data-theme=retro] .arena:before{background-size:116% 303%}
+ .roll-panel{gap:16px;padding:14px 12px}
+ .dice-options{gap:5px}.dice-options button{font-size:16px;letter-spacing:0;padding:8px 0;border-radius:4px}
+ .roll-log{display:grid;gap:9px;padding-top:12px;text-align:center}
+ #history{gap:4px;min-height:30px}
+ #history span{gap:5px}#history span:first-child{border:0}
+ #history .empty-log{justify-content:center;padding:0}
+ #history b{font-size:19px}#history small{font-size:13px}
+ #roll{width:min(340px,100%);font-size:21px}
+ .verdict{min-height:24px;bottom:2%}
+ #workspace:has(#roller) .bar{padding:8px 11px;gap:4px}
+}
+@media(max-width:400px){
+ #history span{flex-direction:column;align-items:center;gap:2px}
+ [data-theme=retro] .dice-options button{border-width:1px}
+ .dice-options button{font-size:14px}
+}
+@media(max-height:640px) and (min-width:641px){
+ .arena{height:clamp(135px,37dvh,215px)}.arena:before{background-size:101% 303%}
+ .roll-panel{padding:10px 22px;gap:9px}
+ .dice-options button{flex-direction:row;justify-content:center;font-size:16px;padding:5px 0}
+ .dice-options button canvas{width:35px}
+ .roll-log{padding-top:6px}#roll{font-size:18px;padding-block:8px;min-height:40px}
+}
