@@ -11,6 +11,12 @@ Change **Theme** on the dashboard or use the palette in a tool. The same party a
 | ![Moonlit castle](assets/modern.webp) | ![Dragon's dungeon](assets/retro.webp) | ![Blood moon over the spire](assets/ledger.webp) |
 | The Dragon’s Table | Adventurer’s Compendium | Boneborne Ledger |
 
+## [Open the illustrated spellbook](https://lionsarmor.github.io/dragons-table/#spells)
+
+Filter by name, level, school and class. Use the bookmark on a card to save it in this browser, or **Draw a spell** to pick one from the current results. Open a card and click a dice expression in the rules text to roll just those dice. Select **Compare** and then another spell to read them together.
+
+The demo uses 760 original illustrations across 38 image sheets. The first 240 spells have one version in each style. The next 20 share the gothic illustrations with Modern, and the last 59 reuse related art. Every spell has its own rules text. Artwork loads as you browse.
+
 ## Try it locally
 
 Open `index.html` in Brave, or run `python3 -m http.server 7134 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:7134/). All assets and data are bundled. No install or build step is needed.

@@ -16,7 +16,7 @@ const heroes = [
 const tasks = ['Review the last session','Prepare a tower encounter','Choose spells for the party'];
 const tools = [['spells','Spellbook'],['initiative','Initiative'],['journal','Journal'],['dice','Quick roll']];
 const key = 'dragons-table-demo-v1';
-const state = {theme:'modern',hp:[39,38,34,21],done:[true,false,false],notes:'',die:20,rolls:[],combat:null};
+const state = {favorites:[],theme:'modern',hp:[39,38,34,21],done:[true,false,false],notes:'',die:20,rolls:[],combat:null};
 try {Object.assign(state, JSON.parse(localStorage.getItem(key)))} catch {}
 function save(){
   try {localStorage.setItem(key,JSON.stringify(state));return true}
@@ -26,6 +26,7 @@ const workspace=$('#workspace'), themes=$('#themes'), content=$('#content');
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 function setTheme(id){
   state.theme=id;
+  refreshMagicArt();
   document.documentElement.dataset.theme=id;
   $('#choices').innerHTML=Object.entries(worlds).map(([name,[title,description]])=>
     `<button class="choice" data-world="${name}" aria-pressed="${id===name}"><img src="assets/${name}.webp" alt=""><span><strong>${title}</strong>${description}</span>${id===name?icon('check'):''}</button>`).join('');
@@ -136,61 +137,6 @@ function initiative(){
   $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
   $('#reroll').onclick=()=>{if(confirm('Reroll all initiatives and restart at round 1?')){state.combat=newOrder();initiative()}};
 }
-const levelName=n=>n?'Level '+n:'Cantrip';
-const spellById=new Map(spells.map(s=>[s.index,s]));
-const filters={q:'',level:'',school:'',top:0};
-let pinned=null;
-function spellCard(s){
-  const stats=[['Casting time',s.casting_time],['Range',s.range],['Duration',(s.concentration?'Concentration, ':'')+s.duration],['Components',s.components.join(', ')]];
-  return `<article class="spell-card"><h3>${s.name}</h3><div class="muted">${levelName(s.level)} · ${s.school}${s.ritual?' · Ritual':''}</div>
-  <div class="stats">${stats.map(([label,value])=>`<div><b>${label}</b>${value}</div>`).join('')}</div>
-  <div>${s.classes.join(' · ')}</div>${s.material?`<small class="muted">Material — ${s.material}</small>`:''}
-  ${s.desc.map(t=>`<p>${escapeText(t)}</p>`).join('')}
-  ${s.higher_level?.length?`<strong>At higher levels</strong><p>${escapeText(s.higher_level.join(' '))}</p>`:''}
-  </article>`;
-}
-function spellbook(id){
-  const selected=spellById.get(id);
-  if(!workspace.open||!$('#results')){
-    const schools=[...new Set(spells.map(s=>s.school))].sort();
-    show('Spellbook',`<div class="spell-layout"><div class="list-pane">
-      <input type="search" id="search" aria-label="Search spells" placeholder="Search spells…" autocomplete="off">
-      <div class="filters"><select id="level" aria-label="Spell level"><option value="">All levels</option>${Array.from({length:10},(_,i)=>`<option value="${i}">${levelName(i)}</option>`).join('')}</select>
-      <select id="school" aria-label="School"><option value="">All schools</option>${schools.map(s=>`<option>${s}</option>`).join('')}</select></div>
-      <small id="count" class="muted" role="status"></small><div id="pin"></div><div id="results"></div>
-      </div><div id="spell-detail"></div></div>`,true);
-    for(const [key,sel] of [['q','#search'],['level','#level'],['school','#school']]){
-      $(sel).value=filters[key];
-      $(sel).oninput=e=>{filters[key]=e.target.value;filters.top=0;renderList()};
-    }
-    $('#results').onscroll=e=>{if(e.target.clientHeight)filters.top=e.target.scrollTop};
-    if(!id)$('#search').focus();
-  }
-  $('.spell-layout').classList.toggle('has-detail',!!selected);
-  function renderList(){
-    const matches=spells.filter(s=>(filters.level===''||s.level===Number(filters.level))&&(!filters.school||filters.school===s.school)&&s.name.toLowerCase().includes(filters.q.trim().toLowerCase()));
-    $('#count').textContent=matches.length+' of '+spells.length+' spells · 5E (2014)';
-    $('#results').innerHTML=matches.map(s=>`<a class="entry" href="#spells/${s.index}" aria-current="${s.index===location.hash.split('/')[1]}"><span><b>${s.name}</b><small>${levelName(s.level)} · ${s.school}</small></span>${icon('chevron-right')}</a>`).join('')||'<p>No matches. Try a different name or filter.</p>';
-    $('#results').scrollTop=filters.top;
-  }
-  function renderDetails(){
-    $('#pin').innerHTML=pinned?`<button class="option" id="unpin" aria-label="Stop comparing ${pinned.name}">${icon('x')} Comparing ${pinned.name}</button>`:'';
-    if(pinned)$('#unpin').onclick=()=>{pinned=null;renderDetails()};
-    const detail=$('#spell-detail');
-    const compare=pinned&&selected&&pinned!==selected;
-    const current=selected||pinned;
-    detail.innerHTML=current?`<div class="stack"><div class="flex between">
-    <a class="muted-btn mobile-only" href="#spells">${icon('arrow-left')} List</a>
-    ${!pinned?'<button class="option" id="compare">Compare with…</button>':'<button class="option" id="stop">End comparison</button>'}</div>
-    ${pinned&&!compare?'<p class="muted">Choose a second spell from the list.</p>':''}
-    ${compare?`<div class="compare">${spellCard(pinned)}${spellCard(selected)}</div>`:spellCard(current)}</div>`:
-    `<div class="stack"><h3>${id?'Spell not found':'Explore the spellbook'}</h3><p class="muted">Select a spell to read its full description or compare it with another spell.</p><div class="flex">${['fireball','magic-missile','cure-wounds'].map(k=>`<a class="option" href="#spells/${k}">${spellById.get(k).name}</a>`).join('')}</div></div>`;
-    detail.scrollTop=0;
-    if($('#compare'))$('#compare').onclick=()=>{pinned=selected;renderDetails();if(matchMedia('(max-width:820px)').matches)location.hash='spells';else $('#search').focus()};
-    if($('#stop'))$('#stop').onclick=()=>{pinned=null;renderDetails()};
-  }
-  renderList();renderDetails();
-}
 function about(){
   show('About the demo',`<div class="stack credits"><h3>The Dragon’s Table</h3>
     <p>This single-player demo uses a sample campaign and party. Hit points, prep, notes, initiative, dice and theme are saved in this browser. Use the palette to switch worlds or Escape to return.</p>
@@ -218,6 +164,7 @@ function render(){
     case 'about':about();break;
     default:
       if(workspace.open){
+        magicObserver.disconnect();
         workspace.close();
         if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
         else if(returnTo?.hash)document.querySelector('a[href="'+returnTo.hash+'"]')?.focus({preventScroll:true});
