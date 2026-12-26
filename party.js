@@ -335,34 +335,145 @@ function syncOrder(previous){
   const turn=next?order.findIndex(o=>o.id===next.id):0;
   return {round:(previous?.round||1)+(previous&&!next?1:0),turn,order};
 }
+
+const combatHero=id=>id==='guard'?guard:findHero(id);
+function combatPortrait(h){
+  if(h!==guard)return face(h);
+  // The armored Guardian of Faith illustration has a variant in each world.
+  return '<span class="face sentinel" aria-hidden="true"><i data-art="143" data-near="yes"></i></span>';
+}
+
+function turnSigil(){
+  const marks=Array.from({length:12},(_,i)=>`<g transform="rotate(${30*i})">
+    <path d="M-4 -77L0 -85L4 -77L0 -69Z M-12 -76l-1 -5 M12 -76l1 -5"/>
+    ${i%3?'':'<path fill="currentColor" d="M0 -100L3 -88L10 -85L3 -82L0 -71L-3 -82L-10 -85L-3 -88Z"/>'}
+  </g>`).join('');
+  return `<svg class="sigil" aria-hidden="true" viewBox="-100 -100 200 200" fill="none" stroke="currentColor">
+    <circle r="66" stroke-width="2"/><circle r="86" stroke-dasharray="39 6.03"/>
+    <circle r="90" stroke-dasharray="1 3.71"/>${marks}</svg>`;
+}
+
+function turnSparks(){
+  return Array.from({length:32},(_,i)=>{
+    const a=i*2.4,r=64+i%5*15;
+    return `<i style="--x:${Math.round(Math.cos(a)*r)}%;--y:${Math.round(Math.sin(a)*r)}%;--lag:${i%7*36}ms"></i>`;
+  }).join('');
+}
+
+let initiativeFrame;
+function rollInitiativeDie(stage,die){
+  const canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const axis=diceArt.norm([1,.7,.3]),start=performance.now();
+  stage.classList.add('casting');
+  function frame(now){
+    const t=Math.max(0,Math.min((now-start)/1050,1)),rem=1-t;
+    const rotation=diceArt.axisTurn(axis,rem**1.6*17);
+    ctx.clearRect(0,0,400,400);
+    diceArt.draw(ctx,20,die,200,200-58*rem*Math.abs(Math.sin(t*10)),146-20*rem,state.theme,rotation);
+    if(t===1)stage.classList.add('landed');
+    if(now-start<1850)initiativeFrame=requestAnimationFrame(frame);
+    else stage.classList.remove('casting');
+  }
+  frame(start);
+}
+
 function initiative(){
   if(!activeHeroes().length){
     show('Initiative',`<div class="stack"><p>Initiative decides who takes each turn in combat. Add a party member to face the tower guard.</p><a class="primary" href="#party">Manage party</a></div>`);
     return;
   }
-  state.combat??=syncOrder(null);save();
-  const c=state.combat;
-  show('Initiative',`<div class="stack encounter">
-    <div class="flex between"><h3>Round ${c.round}</h3><a class="option" href="#party">${icon('users-round')} Manage party</a></div>
-    <p class="muted">Initiative sets the turn order. Each combatant rolls a d20 and adds their bonus. Highest total goes first.</p>
-    <div>${c.order.map(({id,score,die},j)=>{
-      const h=id==='guard'?guard:findHero(id);
-      return `<div class="combatant ${j===c.turn?'active':''}" data-participant="${id}" ${j===c.turn?'aria-current="step"':''}>
-        <span class="score">${score}</span>${h===guard?icon('swords'):face(h)}
-        <div class="combat-name"><strong>${escapeText(h.name)}</strong><small class="muted">Rolled ${die} ${signed(h.bonus)}${j===c.turn?' · Up now':''}</small></div>
-        ${h!==guard?`<a class="muted-btn" href="#hero/${id}/combat">${h.hp} HP</a>`:''}
-        ${j===c.turn?icon('chevron-right'):''}</div>`;
-    }).join('')}</div>
-    <div class="flex"><button class="option" id="prev" ${c.round===1&&!c.turn?'disabled':''}>${icon('arrow-left')} Previous</button>
-    <button class="primary grow" id="next">Next turn ${icon('arrow-right')}</button></div><button class="option" id="reroll">${icon('rotate-ccw')} Reroll initiative</button></div>`);
+  const fresh=!state.combat;
+  state.combat??=syncOrder(null);
+  show('Initiative',`<div class="encounter">
+    <div class="turn-stage" aria-live="polite" aria-atomic="true"></div>
+    <section class="turn-order" aria-label="Turn order">
+      <div class="order-title"><h2>Turn order</h2><a href="#party">${icon('users-round')} Manage party</a></div>
+      <p>Roll a d20 and add your bonus. Highest total goes first.</p>
+      <div class="order-list"></div>
+      <button class="option" id="reroll">${icon('dices')} Reroll initiative</button>
+      <div id="restart" role="group" aria-labelledby="restart-question" hidden>
+        <span id="restart-question">Restart at round 1?</span>
+        <button class="option" id="keep-order">Cancel</button>
+        <button class="primary" id="roll-order">${icon('dices')} Roll</button>
+      </div>
+    </section>
+    <div class="turn-controls">
+      <button class="option" id="prev" aria-label="Previous turn">${icon('arrow-left')}<span>Previous</span></button>
+      <div class="on-deck"></div>
+      <button class="primary" id="next"></button>
+    </div></div>`);
+  const arena=$('.turn-stage'),list=$('.order-list'),next=$('#next'),prev=$('#prev');
+  const reroll=$('#reroll'),restart=$('#restart'),keep=$('#keep-order');
+  function confirmRestart(open){
+    restart.hidden=!open;
+    reroll.hidden=open;
+    (open?keep:reroll).focus({preventScroll:true});
+  }
+  function showTurn(rolling=false,newRound=false){
+    cancelAnimationFrame(initiativeFrame);
+    const {round,turn,order}=state.combat;
+    const {id,die,score}=order[turn],h=combatHero(id);
+    const last=turn===order.length-1,upcoming=combatHero(order[last?0:turn+1].id);
+    arena.classList.toggle('new-round',newRound);
+    arena.classList.remove('casting','landed');
+    arena.innerHTML=`<div class="round-count"><h3>Round ${round}</h3><span>Turn ${turn+1} of ${order.length}</span></div>
+      <div class="summon" aria-hidden="true">
+        ${turnSigil()}<div class="burst">${turnSparks()}</div>
+        ${combatPortrait(h)}${rolling?'<canvas width="400" height="400"></canvas>':''}
+      </div>
+      <div class="acting">
+        <div class="turn-label">${icon('swords')} ${h===guard?'Enemy turn':'Up now'}</div>
+        <strong>${escapeText(h.name)}</strong>
+        ${h===guard?'<span>Defender of the gate</span>':`<a href="#hero/${id}/combat"><span>${escapeText(h.role)}</span> · ${h.hp} HP · ${h.ac} AC</a>`}
+      </div>
+      ${rolling?`<div class="roll-call" aria-hidden="true"><b>Rolling initiative</b>
+        <span>${escapeText(h.name)} · d20 ${signed(h.bonus)}</span>
+        <span>${escapeText(h.name)} · ${die} ${signed(h.bonus)} = ${score}</span></div>`:''}`;
+    if(rolling)rollInitiativeDie(arena,die);
+    if(rolling||!list.children.length){
+      list.innerHTML=order.map(({id,score,die},j)=>{
+        const member=combatHero(id);
+        return `<div class="combatant" data-participant="${id}" style="--delay:${Math.min(j,6)*75}ms">
+          <span class="score" title="Initiative total">${score}</span>${combatPortrait(member)}
+          <div class="combat-name"><strong>${escapeText(member.name)}</strong>
+          <small class="muted">Rolled ${die} ${signed(member.bonus)}</small></div>
+          ${member===guard?'<span class="foe">Enemy</span>':`<a class="muted-btn" href="#hero/${id}/combat">${member.hp} HP</a>`}
+          <i class="turn-mark" aria-hidden="true"></i></div>`;
+      }).join('');
+    }
+    Array.from(list.children).forEach((row,j)=>{
+      row.classList.toggle('active',j===turn);
+      row.classList.toggle('acted',j<turn);
+      if(j===turn)row.setAttribute('aria-current','step');
+      else row.removeAttribute('aria-current');
+      row.lastElementChild.innerHTML=j===turn?icon('swords'):j<turn?icon('check'):'';
+    });
+    $('.on-deck').innerHTML=`${combatPortrait(upcoming)}<div><small>Up next</small><strong>${escapeText(upcoming.name)}</strong></div>`;
+    next.innerHTML=(last?'Next round':'Next turn')+icon('arrow-right');
+    prev.disabled=round===1&&turn===0;
+    refreshMagicArt();
+    const row=list.children[turn];
+    if(row.offsetTop<list.scrollTop||row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2;
+    save();
+  }
   function advance(step){
-    const top=content.scrollTop;
+    if(!restart.hidden){restart.hidden=true;reroll.hidden=false}
+    const c=state.combat;
     c.turn+=step;
     if(c.turn===c.order.length){c.round++;c.turn=0}
     if(c.turn<0){c.round--;c.turn=c.order.length-1}
-    initiative();content.scrollTop=top;$(step>0?'#next':'#prev').focus({preventScroll:true});
-    $('.combatant.active').scrollIntoView({block:'nearest'});
+    showTurn(false,step>0&&!c.turn);
   }
-  $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
-  $('#reroll').onclick=()=>{if(confirm('Reroll all initiatives and restart at round 1?')){state.combat=syncOrder(null);initiative()}};
+  next.onclick=()=>advance(1);
+  prev.onclick=()=>advance(-1);
+  reroll.onclick=()=>confirmRestart(true);
+  keep.onclick=()=>confirmRestart(false);
+  $('#roll-order').onclick=()=>{
+    confirmRestart(false);
+    state.combat=syncOrder(null);
+    showTurn(true);
+  };
+  showTurn(fresh);
 }

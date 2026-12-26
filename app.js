@@ -91,6 +91,7 @@ function render(){
     return;
   }
   closeRoller();
+  cancelAnimationFrame(initiativeFrame);
   const [page,id]=location.hash.slice(1).split('/');
   if(!workspace.open&&page&&page!=='home')returnTo=document.activeElement;
   switch(page){

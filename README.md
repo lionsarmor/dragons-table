@@ -23,7 +23,13 @@ Create a character, give them a name or roll for one, and set class, level, ance
 
 Choose an illustrated portrait, initials, or a JPG, PNG or WebP image up to 10 MB and 32 megapixels. Drag or adjust the crop before saving. Only a 320-pixel square copy is stored in this browser. To change the crop later, select the original file again. Custom images never go to GitHub.
 
-**Remove** moves a character to reserves. Use **Add** to return them to play, or the trash button to delete them permanently. Initiative rolls a d20 plus each combatant’s bonus, highest first. Editing the party preserves existing rolls and adds new rolls for characters entering combat.
+**Remove** moves a character to reserves. Use **Add** to return them to play, or the trash button to delete them permanently.
+
+## [Play the tower encounter](https://lionsarmor.github.io/dragons-table/#initiative)
+
+Initiative rolls a d20 for each combatant and adds their bonus. The highest total goes first. The animated die shows the first combatant’s roll. **Next turn** passes the spotlight, and **Next round** starts another pass through the same order. Select a hero’s HP to adjust it on their sheet.
+
+The current turn and round are saved in this browser. Editing the party keeps existing rolls and rolls for new members. **Reroll initiative** asks before restarting at round 1. Turn effects follow your device’s reduced-motion setting.
 
 ## [Quick roll](https://lionsarmor.github.io/dragons-table/#dice)
 
